@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "http-server -p 4173 -c-1",
+    "server": "node server/index.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },

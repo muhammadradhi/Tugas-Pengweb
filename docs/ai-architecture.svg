@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="870" viewBox="0 0 1300 870" role="img" aria-labelledby="title desc">
+  <title id="title">Arsitektur Integrasi AI Warung UMKM</title>
+  <desc id="desc">Alur Frontend menuju Backend, Provider AI, normalisasi output, respons terstruktur ke frontend, dan human-in-the-loop sebelum penyimpanan.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 12; }
+      .panel-front { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; rx: 12; }
+      .panel-provider { fill: #fff7ed; stroke: #ea580c; stroke-width: 1.5; rx: 12; }
+      .panel-untrusted { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.8; stroke-dasharray: 7 5; rx: 10; }
+      .node { fill: #ffffff; stroke: #2563eb; stroke-width: 1.4; rx: 8; }
+      .node-front { fill: #ffffff; stroke: #64748b; stroke-width: 1.4; rx: 8; }
+      .node-provider { fill: #ffffff; stroke: #ea580c; stroke-width: 1.4; rx: 8; }
+      .node-untrusted { fill: #ffffff; stroke: #dc2626; stroke-width: 1.4; rx: 8; }
+      .node-env { fill: #fef9c3; stroke: #ca8a04; stroke-width: 1.4; rx: 8; }
+      .node-db { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.4; rx: 8; }
+      .t { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #0f172a; font-size: 15px; }
+      .tb { font-weight: 700; font-size: 16px; }
+      .th { font-weight: 700; font-size: 18px; fill: #1e3a8a; }
+      .thp { font-weight: 700; font-size: 17px; fill: #9a3412; }
+      .label { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #334155; font-size: 13px; }
+      .boundary-label { font-family: 'DejaVu Sans', Arial, sans-serif; font-weight: 700; fill: #b45309; font-size: 13px; }
+      .boundary-label-red { font-family: 'DejaVu Sans', Arial, sans-serif; font-weight: 700; fill: #b91c1c; font-size: 13px; }
+      .tbline { stroke: #d97706; stroke-width: 2; stroke-dasharray: 8 6; }
+      .tbline-red { stroke: #dc2626; stroke-width: 2; stroke-dasharray: 8 6; }
+      .flow { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .flow-blue { stroke: #2563eb; stroke-width: 2; fill: none; marker-end: url(#arrowBlue); }
+      .flow-red { stroke: #dc2626; stroke-width: 2; fill: none; marker-end: url(#arrowRed); }
+      .flow-dash { stroke: #ca8a04; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1300" height="870"/>
+
+  <!-- Trust boundary lines -->
+  <line class="tbline" x1="352" y1="46" x2="352" y2="840"/>
+  <line class="tbline" x1="932" y1="46" x2="932" y2="840"/>
+  <text class="boundary-label" x="24" y="24">Trust Boundary 1 — Browser ⇄ Backend</text>
+  <text class="boundary-label" x="944" y="24">Trust Boundary 2 — Backend ⇄ Provider AI</text>
+
+  <!-- Frontend panel -->
+  <rect class="panel-front" x="24" y="46" width="312" height="794"/>
+  <text class="t th" x="42" y="78" fill="#334155">Browser / Frontend</text>
+
+  <!-- User -->
+  <rect class="node-front" x="54" y="100" width="252" height="62"/>
+  <text class="t tb" x="180" y="126" text-anchor="middle">Pengguna (terautentikasi)</text>
+  <text class="t" x="180" y="148" text-anchor="middle" style="font-size:13px;fill:#475569">Pemilik warung</text>
+
+  <!-- Frontend -->
+  <rect class="node-front" x="54" y="190" width="252" height="104"/>
+  <text class="t tb" x="180" y="218" text-anchor="middle">Frontend</text>
+  <text class="t" x="180" y="242" text-anchor="middle" style="font-size:13px">Dashboard.html</text>
+  <text class="t" x="180" y="262" text-anchor="middle" style="font-size:13px">js/ai-client.js + form AI</text>
+  <text class="t" x="180" y="282" text-anchor="middle" style="font-size:12px;fill:#64748b">Token Bearer dari /api/auth/login</text>
+
+  <!-- Draft preview / confirm -->
+  <rect class="node-front" x="54" y="430" width="252" height="140"/>
+  <text class="t tb" x="180" y="458" text-anchor="middle">Draf AI ditampilkan</text>
+  <text class="t" x="180" y="482" text-anchor="middle" style="font-size:13px">Preview + form terisi</text>
+  <text class="t" x="180" y="502" text-anchor="middle" style="font-size:13px;fill:#b45309">BELUM tersimpan ke database</text>
+  <text class="t" x="180" y="528" text-anchor="middle" style="font-size:13px">Pengguna memeriksa,</text>
+  <text class="t" x="180" y="548" text-anchor="middle" style="font-size:13px">mengedit, lalu konfirmasi</text>
+
+  <!-- Save flow -->
+  <rect class="node-front" x="54" y="650" width="252" height="84"/>
+  <text class="t tb" x="180" y="678" text-anchor="middle">Tombol Simpan diklik</text>
+  <text class="t" x="180" y="700" text-anchor="middle" style="font-size:13px">POST /products/add</text>
+  <text class="t" x="180" y="720" text-anchor="middle" style="font-size:12px;fill:#475569">(alur penyimpanan lama)</text>
+
+  <!-- Storage -->
+  <rect class="node-db" x="54" y="772" width="252" height="52"/>
+  <text class="t tb" x="180" y="804" text-anchor="middle">Penyimpanan aplikasi</text>
+
+  <!-- Backend panel -->
+  <rect class="panel" x="380" y="46" width="524" height="794"/>
+  <text class="th" x="404" y="80">Backend Node.js (server/)</text>
+  <text class="t" x="404" y="104" style="font-size:13px;fill:#475569">Endpoint: POST /api/ai/menu-draft (alias /ai/menu-draft)</text>
+
+  <!-- Auth -->
+  <rect class="node" x="412" y="126" width="222" height="62"/>
+  <text class="t tb" x="523" y="152" text-anchor="middle">Middleware Autentikasi</text>
+  <text class="t" x="523" y="173" text-anchor="middle" style="font-size:12.5px">requireAuth — verifikasi token HMAC</text>
+
+  <!-- Validation -->
+  <rect class="node" x="412" y="226" width="222" height="62"/>
+  <text class="t tb" x="523" y="252" text-anchor="middle">Validasi Input (DTO)</text>
+  <text class="t" x="523" y="273" text-anchor="middle" style="font-size:12.5px">idea string 5–500, tolak kosong</text>
+
+  <!-- Rate limit -->
+  <rect class="node" x="412" y="326" width="222" height="62"/>
+  <text class="t tb" x="523" y="352" text-anchor="middle">Rate Limiter</text>
+  <text class="t" x="523" y="373" text-anchor="middle" style="font-size:12.5px">10 request / menit per pengguna</text>
+
+  <!-- Provider service -->
+  <rect class="node" x="412" y="426" width="222" height="76"/>
+  <text class="t tb" x="523" y="453" text-anchor="middle">Service Provider AI</text>
+  <text class="t" x="523" y="474" text-anchor="middle" style="font-size:12.5px">timeout, error mapping</text>
+  <text class="t" x="523" y="492" text-anchor="middle" style="font-size:12.5px">tanpa membocorkan detail internal</text>
+
+  <!-- ENV -->
+  <rect class="node-env" x="676" y="410" width="204" height="122"/>
+  <text class="t tb" x="778" y="438" text-anchor="middle">Environment (.env)</text>
+  <text class="t" x="778" y="460" text-anchor="middle" style="font-size:12.5px">AI_API_KEY</text>
+  <text class="t" x="778" y="479" text-anchor="middle" style="font-size:12.5px">GEMINI_API_KEY</text>
+  <text class="t" x="778" y="498" text-anchor="middle" style="font-size:12.5px">AUTH_SECRET</text>
+  <text class="t" x="778" y="518" text-anchor="middle" style="font-size:12px;fill:#854d0e">hanya dibaca di server</text>
+
+  <!-- Normalization -->
+  <rect class="node" x="412" y="610" width="222" height="86"/>
+  <text class="t tb" x="523" y="636" text-anchor="middle">Normalisasi Output</text>
+  <text class="t" x="523" y="657" text-anchor="middle" style="font-size:12.5px">parse JSON, whitelist field,</text>
+  <text class="t" x="523" y="674" text-anchor="middle" style="font-size:12.5px">validasi tipe/rentang/panjang,</text>
+  <text class="t" x="523" y="690" text-anchor="middle" style="font-size:12.5px">sanitasi + fallback</text>
+
+  <!-- Structured response -->
+  <rect class="node" x="412" y="742" width="222" height="66"/>
+  <text class="t tb" x="523" y="768" text-anchor="middle">Respons Terstruktur</text>
+  <text class="t" x="523" y="790" text-anchor="middle" style="font-size:12.5px">{ success, draft, meta }</text>
+
+  <!-- Provider panel -->
+  <rect class="panel-provider" x="958" y="104" width="316" height="190"/>
+  <text class="thp" x="978" y="136">Provider AI Pihak Ketiga</text>
+  <rect class="node-provider" x="982" y="154" width="268" height="114"/>
+  <text class="t tb" x="1116" y="182" text-anchor="middle">Groq / Gemini API</text>
+  <text class="t" x="1116" y="204" text-anchor="middle" style="font-size:12.5px">(OpenAI-compatible / Gemini)</text>
+  <text class="t" x="1116" y="228" text-anchor="middle" style="font-size:12.5px">API key hanya di server</text>
+  <text class="t" x="1116" y="248" text-anchor="middle" style="font-size:12.5px">HTTPS resmi + timeout</text>
+
+  <!-- Untrusted raw output -->
+  <rect class="panel-untrusted" x="958" y="480" width="316" height="170"/>
+  <text class="boundary-label-red" x="976" y="508">Trust Boundary 3 — Output tidak tepercaya</text>
+  <rect class="node-untrusted" x="982" y="524" width="268" height="106"/>
+  <text class="t tb" x="1116" y="550" text-anchor="middle">Respons mentah model</text>
+  <text class="t" x="1116" y="574" text-anchor="middle" style="font-size:12.5px">teks / JSON bebas yang bisa</text>
+  <text class="t" x="1116" y="594" text-anchor="middle" style="font-size:12.5px">rusak, tidak lengkap, atau</text>
+  <text class="t" x="1116" y="614" text-anchor="middle" style="font-size:12.5px">mengandung prompt injection</text>
+
+  <!-- Flow arrows -->
+  <path class="flow" d="M180 162 L180 188"/>
+  <path class="flow-blue" d="M306 248 L352 248 L412 158"/>
+  <text class="label" x="52" y="340">2. POST /api/ai/menu-draft</text>
+  <text class="label" x="52" y="358">Authorization: Bearer token + { idea }</text>
+
+  <path class="flow" d="M523 188 L523 224"/>
+  <path class="flow" d="M523 288 L523 324"/>
+  <path class="flow" d="M523 388 L523 424"/>
+
+  <path class="flow-blue" d="M612 426 L660 392 L932 392 L958 230"/>
+  <text class="label" x="660" y="360">6. HTTPS + API key</text>
+  <text class="label" x="660" y="378" style="fill:#1d4ed8">(hanya dari backend)</text>
+
+  <path class="flow" d="M1116 294 L1116 478"/>
+  <text class="label" x="1126" y="392">teks model</text>
+
+  <path class="flow-red" d="M982 576 L932 576 L634 650"/>
+  <text class="label" x="654" y="604" style="fill:#b91c1c">parse + normalize()</text>
+  <text class="label" x="654" y="622" style="fill:#b91c1c">(whitelist, tipe, fallback)</text>
+
+  <path class="flow" d="M523 502 L523 608"/>
+
+  <path class="flow-dash" d="M676 450 L634 452"/>
+  <text class="label" x="682" y="534" style="fill:#854d0e">process.env</text>
+
+  <path class="flow" d="M523 696 L523 740"/>
+
+  <path class="flow-blue" d="M412 776 L352 776 L306 510"/>
+  <text class="label" x="342" y="828">7. JSON terstruktur (draft) ke frontend</text>
+
+  <path class="flow" d="M180 570 L180 648"/>
+  <text class="label" x="190" y="614">9. human-in-the-loop</text>
+
+  <path class="flow" d="M180 734 L180 770"/>
+  <text class="label" x="190" y="756">10. simpan</text>
+
+  <!-- Step numbers in nodes -->
+  <text class="t" x="80" y="220" style="font-size:12px;fill:#2563eb;font-weight:700">1</text>
+  <text class="t" x="432" y="150" style="font-size:12px;fill:#2563eb;font-weight:700">2–5</text>
+</svg>

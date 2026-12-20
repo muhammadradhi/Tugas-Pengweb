@@ -20,6 +20,7 @@
 
     <!-- Utilitas fungsi murni & jQuery (deferred agar tidak memblokir render) -->
     <script defer src="js/utils.js"></script>
+    <script defer src="js/ai-client.js"></script>
     <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
@@ -205,6 +206,67 @@
 
         <!-- ================= TAB 3: MENU & PRODUK (AJAX Catalog) ================= -->
         <div id="tabContent-menu" class="tab-content" style="display: none;">
+            <!-- AI Assistant: Menu Draft Generator (Human-in-the-loop) -->
+            <section class="ai-assistant-card" id="aiAssistantCard">
+                <div class="ai-assistant-head">
+                    <div class="ai-assistant-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div>
+                        <h3>Asisten Draf Menu <span class="ai-pill">AI</span></h3>
+                        <p>Tulis ide menu singkat, lalu AI menyiapkan draf terstruktur untuk Anda periksa sebelum disimpan.</p>
+                    </div>
+                </div>
+
+                <div class="ai-input-row">
+                    <textarea id="aiMenuIdea" rows="2" placeholder="Contoh: nasi goreng kampung pedas, porsi besar, harga sekitar 18000"></textarea>
+                    <button type="button" class="btn-primary-action ai-generate-btn" id="btnGenerateMenuDraft">
+                        <span class="ai-btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Buat Draf dengan AI</span>
+                        <span class="ai-btn-spinner" style="display: none;"><span class="spinner"></span> Menyusun draf...</span>
+                    </button>
+                </div>
+                <div class="ai-input-meta">
+                    <span>Isi ide menu (5–500 karakter). Hasil AI hanya draf dan tidak langsung tersimpan.</span>
+                    <span><span id="aiIdeaCounter">0</span>/500</span>
+                </div>
+
+                <div id="aiStatusMessage" class="ai-status-message" role="status" style="display: none;"></div>
+
+                <div id="aiDraftPreview" class="ai-draft-preview" style="display: none;">
+                    <div class="ai-draft-banner">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Draf dari AI — <strong>belum disimpan</strong>. Periksa dan sesuaikan terlebih dahulu.</span>
+                    </div>
+                    <div class="ai-draft-grid">
+                        <div class="ai-draft-item ai-draft-item-wide">
+                            <span class="ai-draft-label">Nama Menu</span>
+                            <strong id="aiDraftTitle">-</strong>
+                        </div>
+                        <div class="ai-draft-item">
+                            <span class="ai-draft-label">Harga</span>
+                            <strong id="aiDraftPrice">-</strong>
+                        </div>
+                        <div class="ai-draft-item">
+                            <span class="ai-draft-label">Stok Awal</span>
+                            <strong id="aiDraftStock">-</strong>
+                        </div>
+                        <div class="ai-draft-item">
+                            <span class="ai-draft-label">Kategori</span>
+                            <strong id="aiDraftCategory">-</strong>
+                        </div>
+                        <div class="ai-draft-item ai-draft-item-wide">
+                            <span class="ai-draft-label">Deskripsi</span>
+                            <span id="aiDraftDescription">-</span>
+                        </div>
+                    </div>
+                    <div id="aiDraftWarnings" class="ai-draft-warnings" style="display: none;"></div>
+                    <div class="ai-draft-actions">
+                        <button type="button" class="btn-primary-action" id="btnUseAiDraft">
+                            <i class="fa-solid fa-pen-to-square"></i> Periksa &amp; Konfirmasi di Form
+                        </button>
+                        <button type="button" class="btn-cancel" id="btnDiscardAiDraft">Abaikan Draf</button>
+                    </div>
+                </div>
+            </section>
+
             <div class="menu-header-bar">
                 <div>
                     <h2>Daftar Menu &amp; Stok Warung</h2>
@@ -294,6 +356,11 @@
                 <button class="modal-close" id="btnCloseMenuModal">&times;</button>
             </div>
 
+            <div id="aiDraftModalNotice" class="ai-modal-notice" style="display: none;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Draf dari AI — <strong>belum tersimpan</strong>. Periksa dan edit isi formulir, lalu tekan <strong>Simpan ke Menu</strong> untuk konfirmasi.</span>
+            </div>
+
             <form id="addMenuForm" class="modal-form">
                 <div class="form-control">
                     <label for="newMenuTitle">NAMA MENU / PRODUK</label>
@@ -359,6 +426,8 @@
         let completedTransactions = [];
         let menuCache = [];
         let searchDebounceTimer = null;
+        let currentAiDraft = null;
+        let aiDraftPending = false;
 
         // ----------------------------------------------------------
         // 1. INITIALIZATION: User Profile & Date
@@ -402,6 +471,7 @@
         $('#btnLogout').on('click', function () {
             if (confirm('Apakah Anda yakin ingin keluar dari panel warung?')) {
                 sessionStorage.removeItem('warung_user');
+                if (window.WarungAI) window.WarungAI.clearToken();
                 window.location.href = 'LoginPage.html';
             }
         });
@@ -968,6 +1038,8 @@
         $('#btnOpenAddModal, #btnQuickAddProduct').on('click', function () {
             $('#addMenuForm')[0].reset();
             $('#addMenuStatusMsg').hide();
+            $('#aiDraftModalNotice').hide();
+            aiDraftPending = false;
             $('#addMenuModal').fadeIn(250);
         });
 
@@ -1029,6 +1101,13 @@
 
                     showToast(`Menu "${title}" berhasil ditambahkan via AJAX!`, 'success');
                     $('#addMenuModal').fadeOut(200);
+                    if (aiDraftPending) {
+                        currentAiDraft = null;
+                        aiDraftPending = false;
+                        $('#aiDraftPreview').hide();
+                        $('#aiMenuIdea').val('').trigger('input');
+                        $('#aiStatusMessage').hide();
+                    }
                 },
                 error: function () {
                     $('#addMenuStatusMsg')
@@ -1043,6 +1122,107 @@
                     $('#btnSubmitAddMenu').prop('disabled', false);
                 }
             });
+        });
+
+        // ----------------------------------------------------------
+        // 11. AI ASSISTANT: MENU DRAFT GENERATOR (HUMAN-IN-THE-LOOP)
+        // ----------------------------------------------------------
+        function setAiLoading(isLoading) {
+            if (isLoading) {
+                $('#btnGenerateMenuDraft').prop('disabled', true);
+                $('.ai-btn-text').hide();
+                $('.ai-btn-spinner').show();
+            } else {
+                $('#btnGenerateMenuDraft').prop('disabled', false);
+                $('.ai-btn-text').show();
+                $('.ai-btn-spinner').hide();
+            }
+        }
+
+        function setAiStatus(message, type) {
+            const $msg = $('#aiStatusMessage');
+            $msg
+                .text(message)
+                .removeClass('ai-status-success ai-status-error ai-status-info')
+                .addClass('ai-status-' + (type || 'info'))
+                .show();
+        }
+
+        function renderAiDraft(draft, meta) {
+            currentAiDraft = draft;
+            $('#aiDraftTitle').text(draft.title);
+            $('#aiDraftPrice').text(formatRupiah(draft.price));
+            $('#aiDraftStock').text(draft.stock);
+            $('#aiDraftCategory').text(draft.category);
+            $('#aiDraftDescription').text(draft.description);
+
+            const fallbackFields = meta && Array.isArray(meta.fallbackFields) ? meta.fallbackFields : [];
+            if (fallbackFields.length > 0) {
+                $('#aiDraftWarnings')
+                    .text('Beberapa field tidak sesuai skema AI dan memakai nilai bawaan (' + fallbackFields.join(', ') + '). Periksa kembali sebelum menyimpan.')
+                    .show();
+            } else {
+                $('#aiDraftWarnings')
+                    .text('Output AI telah melalui validasi skema dan normalisasi di backend. Hasil tetap berupa draf.')
+                    .show();
+            }
+            $('#aiDraftPreview').fadeIn(200);
+        }
+
+        $('#aiMenuIdea').on('input', function () {
+            $('#aiIdeaCounter').text(String($(this).val().length));
+        });
+
+        $('#btnGenerateMenuDraft').on('click', function () {
+            if (!window.WarungAI) {
+                setAiStatus('Modul klien AI tidak tersedia.', 'error');
+                return;
+            }
+            if (!window.WarungAI.getToken()) {
+                setAiStatus('Sesi AI belum aktif. Silakan keluar lalu login kembali melalui halaman Login agar token backend dibuat.', 'error');
+                return;
+            }
+
+            const rawIdea = $('#aiMenuIdea').val();
+            setAiLoading(true);
+            $('#aiStatusMessage').hide();
+
+            window.WarungAI.requestMenuDraft(rawIdea).then(function (result) {
+                if (!result.ok) {
+                    currentAiDraft = null;
+                    $('#aiDraftPreview').hide();
+                    setAiStatus(result.error || 'Permintaan AI gagal diproses.', 'error');
+                    return;
+                }
+                renderAiDraft(result.data.draft, result.data.meta);
+                setAiStatus('Draf menu berhasil dibuat oleh AI dan belum disimpan. Periksa dan konfirmasi terlebih dahulu.', 'success');
+            }).then(function () {
+                setAiLoading(false);
+            });
+        });
+
+        $('#btnUseAiDraft').on('click', function () {
+            if (!currentAiDraft) return;
+            const draft = currentAiDraft;
+            $('#addMenuForm')[0].reset();
+            $('#addMenuStatusMsg').hide();
+            $('#newMenuTitle').val(draft.title);
+            $('#newMenuPrice').val(draft.price);
+            $('#newMenuStock').val(draft.stock);
+            if ($('#newMenuCategory option[value="' + draft.category + '"]').length > 0) {
+                $('#newMenuCategory').val(draft.category);
+            }
+            $('#newMenuDesc').val(draft.description);
+            aiDraftPending = true;
+            $('#aiDraftModalNotice').show();
+            $('#addMenuModal').fadeIn(250);
+        });
+
+        $('#btnDiscardAiDraft').on('click', function () {
+            currentAiDraft = null;
+            aiDraftPending = false;
+            $('#aiDraftPreview').hide();
+            setAiStatus('Draf AI diabaikan. Tidak ada data yang disimpan.', 'info');
         });
 
         // ----------------------------------------------------------

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="LoginPage.css" />
 
     <!-- jQuery CDN (deferred agar tidak memblokir render) -->
+    <script defer src="js/ai-client.js"></script>
     <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
@@ -176,6 +177,9 @@
           return;
         }
 
+        // Buat sesi token backend untuk endpoint AI (tidak menggantikan alur login lama)
+        startBackendSession(inputVal, password);
+
         // Show loading state
         $('.btn-login-text').hide();
         $('.btn-login-spinner').show();
@@ -256,6 +260,15 @@
           }
         });
       });
+
+      function startBackendSession(username, password) {
+        if (!window.WarungAI) return;
+        window.WarungAI.loginBackend(username, password).then(function (result) {
+          if (!result.ok) {
+            window.WarungAI.clearToken();
+          }
+        });
+      }
 
       function handleLoginSuccess(name, email, image, token) {
         showMessage('Login berhasil! Selamat datang, ' + name + '.', 'success');
