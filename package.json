@@ -1,0 +1,31 @@
+{
+  "name": "warung-umkm",
+  "version": "1.0.0",
+  "description": "Aplikasi frontend panel manajemen Warung UMKM (Landing, Login, Register, Dashboard) dengan jQuery, AJAX, dan optimisasi performa.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "http-server -p 4173 -c-1",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muhammadradhi/Tugas-Pengweb.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/muhammadradhi/Tugas-Pengweb/issues"
+  },
+  "homepage": "https://github.com/muhammadradhi/Tugas-Pengweb#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "lighthouse": "^13.9.1",
+    "vitest": "^5.1.2"
+  }
+}

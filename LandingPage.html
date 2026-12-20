@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Warung UMKM: kelola menu, stok, dan pesanan warung Anda dengan mudah mulai dari satu dashboard.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EW%3C/text%3E%3C/svg%3E">
     <title>Warung | UMKM</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://dummyjson.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- LandingPage.css -->
     <link rel="stylesheet" href="LandingPage.css">
 
-    <!-- jQuery CDN -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- jQuery CDN (deferred agar tidak memblokir render) -->
+    <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
 
@@ -76,7 +79,7 @@
     // ==========================================
     // Landing Page Controller (jQuery + AJAX)
     // ==========================================
-    $(document).ready(function () {
+    document.addEventListener('DOMContentLoaded', function () {
         // 1. Check if user already logged in via sessionStorage
         const storedUser = sessionStorage.getItem('warung_user');
         if (storedUser) {

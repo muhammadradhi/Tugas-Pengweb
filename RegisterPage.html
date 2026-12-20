@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daftarkan akun owner dan warung UMKM Anda untuk mulai mengelola menu, stok, dan pesanan secara online.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EW%3C/text%3E%3C/svg%3E">
   <title>Pendaftaran Akun Owner & Warung - Warung UMKM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://dummyjson.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- RegisterPage.css -->
   <link rel="stylesheet" href="RegisterPage.css">
 
-  <!-- jQuery CDN -->
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Utilitas fungsi murni & jQuery (deferred agar tidak memblokir render) -->
+  <script defer src="js/utils.js"></script>
+  <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
 
@@ -23,7 +27,7 @@
       <span class="brand-subtitle">UMKM</span>
     </div>
     <div class="user-profile">
-      <img src="assets/momo masak.png" alt="Foto Profil" class="profile-avatar">
+      <img src="assets/momo-masak-160.webp" alt="Foto Profil" class="profile-avatar" width="160" height="160" decoding="async">
     </div>
   </header>
 
@@ -206,7 +210,10 @@
         </section>
 
         <aside class="promo-sidebar-card">
-          <img src="assets/momo masak.png" alt="Momo Cooking" class="promo-image">
+          <picture>
+            <source type="image/webp" srcset="assets/momo-masak-420.webp 420w, assets/momo-masak-700.webp 700w" sizes="(max-width: 900px) 100vw, 360px">
+            <img src="assets/momo masak.png" alt="Momo Cooking" class="promo-image" width="700" height="700" fetchpriority="high" decoding="async">
+          </picture>
           <span class="promo-badge">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> KELOLA WARUNG MANDIRI
           </span>
@@ -246,7 +253,7 @@
   // =============================================
   // jQuery & AJAX Implementation – Register Page
   // =============================================
-  $(document).ready(function () {
+  document.addEventListener('DOMContentLoaded', function () {
 
     // -------------------------------------------
     // 1. JQUERY: Brand click navigation
@@ -362,19 +369,9 @@
     // -------------------------------------------
     $('#password').on('input', function () {
       const pwd = $(this).val();
-      const strength = calculateStrength(pwd);
+      const strength = WarungUtils.calculateStrength(pwd);
       updateStrengthUI(strength);
     });
-
-    function calculateStrength(password) {
-      let score = 0;
-      if (password.length >= 8) score++;
-      if (password.length >= 12) score++;
-      if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-      if (/\d/.test(password)) score++;
-      if (/[^A-Za-z0-9]/.test(password)) score++;
-      return Math.min(score, 4);
-    }
 
     function updateStrengthUI(score) {
       const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e'];
