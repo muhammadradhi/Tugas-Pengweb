@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Warung UMKM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+    <!-- Dashboard.css -->
+    <link rel="stylesheet" href="Dashboard.css">
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toastNotification" class="toast-notification"></div>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand" id="dashboardBrand" style="cursor: pointer;">Warung</div>
+            <ul class="nav-menu" id="dashboardTabs">
+                <li><a href="#beranda" class="tab-link active" data-tab="beranda">Beranda</a></li>
+                <li><a href="#pesanan" class="tab-link" data-tab="pesanan">Pesanan <span class="badge-count" id="orderCountBadge" style="display: none;">0</span></a></li>
+                <li><a href="#menu" class="tab-link" data-tab="menu">Menu &amp; Produk</a></li>
+                <li><a href="#riwayat" class="tab-link" data-tab="riwayat">Riwayat Transaksi</a></li>
+            </ul>
+        </div>
+
+        <div class="user-profile" id="userProfileDropdown">
+            <div class="profile-info">
+                <div class="profile-name" id="navProfileName">Warung Ibu Dhiesna</div>
+                <div class="profile-status" id="navProfileStatus">• Toko Buka</div>
+            </div>
+            <div class="avatar-icon" id="navAvatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <button id="btnLogout" class="btn-logout" title="Keluar Akun">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ================= TAB 1: BERANDA ================= -->
+        <div id="tabContent-beranda" class="tab-content active">
+
+            <div class="header-section">
+                <div>
+                    <h1 id="welcomeGreeting">Selamat datang, <span id="storeOwnerName">Warung Ibu Dhiesna</span></h1>
+                    <p>Berikut ringkasan operasional dan penjualan warung Anda hari ini.</p>
+                </div>
+                <div class="date-badge" id="currentDateBadge">
+                    <i class="fa-regular fa-calendar"></i> <span id="liveDateText">Memuat tanggal...</span>
+                </div>
+            </div>
+
+            <!-- Operational Status Card -->
+            <div class="status-card" id="operationalStatusCard">
+                <div class="status-info">
+                    <div class="status-icon" id="statusIcon">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                        <div class="status-label">
+                            STATUS OPERASIONAL WARUNG
+                            <span class="badge-open" id="storeStatusBadge"><span class="dot"></span>BUKA</span>
+                        </div>
+                        <div class="status-title" id="storeStatusTitle">Warung Buka — Siap Menerima Pesanan</div>
+                    </div>
+                </div>
+                <button class="btn-tutup" id="btnToggleStoreStatus">
+                    <i class="fa-solid fa-power-off"></i> <span id="toggleStatusText">Tutup Warung Sementara</span>
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-header">
+                            <span class="stat-title">Pendapatan Hari Ini</span>
+                            <div class="icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M6 12h.01M18 12h.01"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="revenueValue">Rp 0</div>
+                        <div class="stat-sub" id="revenueSub">Belum ada transaksi hari ini</div>
+                    </div>
+                    <div class="stat-footer">
+                        <i class="fa-solid fa-circle-info"></i> <span id="revenueFooterText">Terupdate otomatis saat pesanan selesai</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-header">
+                            <span class="stat-title">Total Pesanan Hari Ini</span>
+                            <div class="icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z">
+                                    </path>
+                                    <path d="M8 7h8M8 11h8M8 15h5"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="orderCountValue">0 Pesanan</div>
+                        <div class="stat-sub" id="orderCountSub">Belum ada pesanan masuk</div>
+                    </div>
+                    <div class="stat-footer">
+                        <i class="fa-solid fa-circle-check"></i> <span id="kitchenQueueText">0 antrean dapur siap menerima pesanan</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Action Toolbar -->
+            <div class="simulation-toolbar">
+                <span class="toolbar-title"><i class="fa-solid fa-wand-magic-sparkles"></i> <strong>Aksi Cepat / Simulasi AJAX</strong></span>
+                <div class="toolbar-buttons">
+                    <button id="btnSimulateOrder" class="btn-action-sm">
+                        <i class="fa-solid fa-plus"></i> Simulasikan Pesanan Masuk (AJAX)
+                    </button>
+                    <button id="btnQuickAddProduct" class="btn-action-sm btn-action-outline">
+                        <i class="fa-solid fa-utensils"></i> + Tambah Menu Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kitchen Section -->
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="dapur-badge">• DAPUR STANDBY</span>
+                    <h2>Pesanan Perlu Diproses</h2>
+                    <p>Pesanan berikut membutuhkan tindakan segera dari dapur.</p>
+                </div>
+                <div class="section-header-right">
+                    <span class="orders-counter" id="activeOrdersCount">0 pesanan aktif</span>
+                </div>
+            </div>
+
+            <!-- Empty Kitchen State -->
+            <div class="empty-card" id="emptyKitchenCard">
+                <div class="empty-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9z"></path>
+                        <path d="M7 8h10"></path>
+                        <path d="M12 3v5"></path>
+                    </svg>
+                </div>
+                <div class="empty-title">Tidak Ada Pesanan yang Perlu Diproses</div>
+                <div class="empty-desc">
+                    Semua pesanan sudah ditangani atau belum ada pesanan baru yang masuk. Warung siap menerima pesanan
+                    berikutnya.
+                </div>
+                <div class="sound-badge">
+                    <i class="fa-regular fa-bell"></i> Notifikasi otomatis aktif saat pesanan baru masuk
+                </div>
+            </div>
+
+            <!-- Active Orders List (Dynamic via jQuery/AJAX) -->
+            <div id="activeOrdersList" class="active-orders-grid" style="display: none;">
+                <!-- Populated dynamically -->
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 2: PESANAN (Kitchen Full View) ================= -->
+        <div id="tabContent-pesanan" class="tab-content" style="display: none;">
+            <div class="section-header">
+                <div>
+                    <span class="dapur-badge">• MANAJEMEN ANTRIAN DAPUR</span>
+                    <h2>Daftar Pesanan Masuk</h2>
+                    <p>Pantau proses masak dan ubah status pesanan secara real-time.</p>
+                </div>
+            </div>
+
+            <div id="pesananFullContainer">
+                <div id="pesananFullEmpty" class="empty-card">
+                    <div class="empty-icon"><i class="fa-solid fa-bell-concierge"></i></div>
+                    <div class="empty-title">Belum Ada Pesanan Masuk</div>
+                    <p class="empty-desc">Tekan tombol "Simulasikan Pesanan Masuk (AJAX)" di tab Beranda atau tambah produk langsung dari Menu.</p>
+                </div>
+                <div id="pesananFullList" class="active-orders-grid" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: MENU & PRODUK (AJAX Catalog) ================= -->
+        <div id="tabContent-menu" class="tab-content" style="display: none;">
+            <div class="menu-header-bar">
+                <div>
+                    <h2>Daftar Menu &amp; Stok Warung</h2>
+                    <p>Kelola dan perbarui ketersediaan stok menu warung Anda secara real-time via AJAX.</p>
+                </div>
+                <button class="btn-primary-action" id="btnOpenAddModal">
+                    <i class="fa-solid fa-plus"></i> Tambah Menu Baru
+                </button>
+            </div>
+
+            <!-- Controls: Search & Categories -->
+            <div class="menu-controls-box">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="menuSearchInput" placeholder="Cari menu atau bahan (contoh: milk, rice, bread)...">
+                    <button id="btnClearSearch" class="btn-clear-search" style="display: none;">&times;</button>
+                </div>
+
+                <div class="filter-pills" id="categoryFilterPills">
+                    <button class="pill active" data-category="groceries">Bahan Makanan (Groceries)</button>
+                    <button class="pill" data-category="recipes">Resep Masakan (Recipes)</button>
+                    <button class="pill" data-category="all">Semua Produk</button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner for AJAX -->
+            <div id="catalogLoading" class="catalog-loading-state" style="display: none;">
+                <div class="spinner-large"></div>
+                <p>Memuat menu via AJAX dari DummyJSON API...</p>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="productsGrid" class="products-grid">
+                <!-- Injected via jQuery AJAX -->
+            </div>
+
+            <div id="catalogEmpty" class="empty-card" style="display: none; margin-top: 20px;">
+                <div class="empty-icon"><i class="fa-solid fa-utensils"></i></div>
+                <div class="empty-title">Menu Tidak Ditemukan</div>
+                <p class="empty-desc">Coba gunakan kata kunci pencarian lain atau pilih kategori lain.</p>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: RIWAYAT TRANSAKSI ================= -->
+        <div id="tabContent-riwayat" class="tab-content" style="display: none;">
+            <div class="section-header">
+                <div>
+                    <span class="dapur-badge">• LOG TRANSAKSI HARI INI</span>
+                    <h2>Riwayat Transaksi Kasir</h2>
+                    <p>Daftar seluruh pesanan yang telah diselesaikan dan dibayar.</p>
+                </div>
+                <button id="btnClearHistory" class="btn-action-sm btn-action-outline">
+                    <i class="fa-solid fa-trash-can"></i> Bersihkan Riwayat
+                </button>
+            </div>
+
+            <div id="transactionHistoryCard" class="card-table-wrapper">
+                <table class="table-transactions" id="transactionsTable">
+                    <thead>
+                        <tr>
+                            <th>ID Transaksi</th>
+                            <th>Pelanggan</th>
+                            <th>Item Pesanan</th>
+                            <th>Waktu Selesai</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody">
+                        <tr id="emptyTransactionRow">
+                            <td colspan="6" style="text-align: center; color: #9ca3af; padding: 32px;">
+                                Belum ada transaksi yang diselesaikan hari ini.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MODAL: TAMBAH MENU BARU (AJAX POST) ================= -->
+    <div id="addMenuModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-menu-content">
+            <div class="modal-header">
+                <h3>Tambah Menu Baru ke Warung</h3>
+                <button class="modal-close" id="btnCloseMenuModal">&times;</button>
+            </div>
+
+            <form id="addMenuForm" class="modal-form">
+                <div class="form-control">
+                    <label for="newMenuTitle">NAMA MENU / PRODUK</label>
+                    <input type="text" id="newMenuTitle" placeholder="Contoh: Nasi Goreng Spesial" required>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-control">
+                        <label for="newMenuPrice">HARGA (RP)</label>
+                        <input type="number" id="newMenuPrice" placeholder="15000" min="1000" required>
+                    </div>
+                    <div class="form-control">
+                        <label for="newMenuStock">STOK AWAL</label>
+                        <input type="number" id="newMenuStock" placeholder="20" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label for="newMenuCategory">KATEGORI</label>
+                    <select id="newMenuCategory">
+                        <option value="Makanan">Makanan</option>
+                        <option value="Minuman">Minuman</option>
+                        <option value="Camilan">Camilan</option>
+                        <option value="Bahan Baku">Bahan Baku</option>
+                    </select>
+                </div>
+
+                <div class="form-control">
+                    <label for="newMenuDesc">DESKRIPSI SINGKAT</label>
+                    <textarea id="newMenuDesc" rows="2" placeholder="Komposisi atau catatan rasa..."></textarea>
+                </div>
+
+                <div id="addMenuStatusMsg" class="login-message" style="display: none;"></div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btnCancelAddMenu">Batal</button>
+                    <button type="submit" class="btn-submit-modal" id="btnSubmitAddMenu">
+                        <span class="btn-add-text">Simpan ke Menu (AJAX)</span>
+                        <span class="btn-add-spinner" style="display: none;">
+                            <span class="spinner"></span> Menyimpan...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT & JQUERY CONTROLLER ================= -->
+    <script>
+    // ==============================================================
+    // Warung UMKM Dashboard Controller (jQuery + AJAX + Vanilla JS)
+    // ==============================================================
+    $(document).ready(function () {
+
+        // State variables
+        let isStoreOpen = true;
+        let todayRevenue = 0;
+        let totalOrdersCount = 0;
+        let activeOrders = [];
+        let completedTransactions = [];
+        let menuCache = [];
+        let searchDebounceTimer = null;
+
+        // ----------------------------------------------------------
+        // 1. INITIALIZATION: User Profile & Date
+        // ----------------------------------------------------------
+        initUserSession();
+        initLiveDate();
+        loadCatalog('groceries');
+
+        function initUserSession() {
+            // Check if user info was stored from LoginPage AJAX auth
+            const stored = sessionStorage.getItem('warung_user');
+            if (stored) {
+                try {
+                    const user = JSON.parse(stored);
+                    if (user.name) {
+                        $('#storeOwnerName').text(user.name);
+                        $('#navProfileName').text(user.name);
+                    }
+                    if (user.image) {
+                        $('#navAvatar').html('<img src="' + user.image + '" alt="Avatar" class="avatar-img-round">');
+                    }
+                } catch (e) {
+                    console.error('Session parse error:', e);
+                }
+            }
+        }
+
+        function initLiveDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('id-ID', options);
+            $('#liveDateText').text('Hari ini, ' + dateStr);
+        }
+
+        // Navigation Brand click
+        $('#dashboardBrand').on('click', function () {
+            window.location.href = 'LandingPage.html';
+        });
+
+        // Logout button
+        $('#btnLogout').on('click', function () {
+            if (confirm('Apakah Anda yakin ingin keluar dari panel warung?')) {
+                sessionStorage.removeItem('warung_user');
+                window.location.href = 'LoginPage.html';
+            }
+        });
+
+        // ----------------------------------------------------------
+        // 2. JQUERY TAB SWITCHING (No Page Reload)
+        // ----------------------------------------------------------
+        $('#dashboardTabs .tab-link').on('click', function (e) {
+            e.preventDefault();
+            const tabName = $(this).data('tab');
+
+            // Switch active class in nav
+            $('#dashboardTabs .tab-link').removeClass('active');
+            $(this).addClass('active');
+
+            // Fade transition between tabs
+            $('.tab-content').hide();
+            $('#tabContent-' + tabName).fadeIn(250);
+
+            // Sync kitchen views if switching to pesanan
+            if (tabName === 'pesanan') {
+                renderFullPesananTab();
+            }
+        });
+
+        // ----------------------------------------------------------
+        // 3. OPERATIONAL STATUS TOGGLE (Buka / Tutup)
+        // ----------------------------------------------------------
+        $('#btnToggleStoreStatus').on('click', function () {
+            isStoreOpen = !isStoreOpen;
+
+            if (isStoreOpen) {
+                $('#storeStatusBadge')
+                    .removeClass('badge-closed')
+                    .addClass('badge-open')
+                    .html('<span class="dot"></span>BUKA');
+                $('#storeStatusTitle').text('Warung Buka — Siap Menerima Pesanan');
+                $('#navProfileStatus').text('• Toko Buka').css('color', '#2563eb');
+                $('#statusIcon').css('background-color', '#2563eb');
+                $('#toggleStatusText').text('Tutup Warung Sementara');
+                $('#btnToggleStoreStatus').removeClass('btn-status-open');
+                showToast('Status toko diubah: Buka untuk menerima pesanan.', 'info');
+            } else {
+                $('#storeStatusBadge')
+                    .removeClass('badge-open')
+                    .addClass('badge-closed')
+                    .html('<span class="dot dot-red"></span>TUTUP');
+                $('#storeStatusTitle').text('Warung Tutup Sementara — Tidak Menerima Pesanan Baru');
+                $('#navProfileStatus').text('• Toko Tutup').css('color', '#ef4444');
+                $('#statusIcon').css('background-color', '#6b7280');
+                $('#toggleStatusText').text('Buka Kembali Warung');
+                $('#btnToggleStoreStatus').addClass('btn-status-open');
+                showToast('Status toko diubah: Tutup sementara.', 'warning');
+            }
+        });
+
+        // ----------------------------------------------------------
+        // 4. AJAX: Load Product / Menu Catalog (DummyJSON)
+        // ----------------------------------------------------------
+        function loadCatalog(category) {
+            $('#catalogLoading').show();
+            $('#productsGrid').empty();
+            $('#catalogEmpty').hide();
+
+            let apiUrl = 'https://dummyjson.com/products/category/groceries?limit=12';
+
+            if (category === 'recipes') {
+                apiUrl = 'https://dummyjson.com/recipes?limit=9';
+            } else if (category === 'all') {
+                apiUrl = 'https://dummyjson.com/products?limit=12';
+            }
+
+            $.ajax({
+                url: apiUrl,
+                method: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    $('#catalogLoading').hide();
+
+                    if (category === 'recipes') {
+                        // Normalize recipes format
+                        const items = (data.recipes || []).map(r => ({
+                            id: 'rcp_' + r.id,
+                            title: r.name,
+                            description: (r.cuisine || 'Tradisional') + ' • ' + (r.difficulty || 'Mudah'),
+                            price: Math.floor(r.caloriesPerServing * 120 + 15000), // approximate IDR
+                            stock: r.servings || 10,
+                            thumbnail: r.image || 'assets/momo masak.png',
+                            category: 'Resep Makanan'
+                        }));
+                        menuCache = items;
+                        renderCatalog(items);
+                    } else {
+                        // Standard products
+                        const items = (data.products || []).map(p => ({
+                            id: p.id,
+                            title: p.title,
+                            description: p.description ? p.description.substring(0, 60) + '...' : '',
+                            price: Math.floor(p.price * 15000), // convert USD to IDR approximation
+                            stock: p.stock || 15,
+                            thumbnail: p.thumbnail,
+                            category: p.category
+                        }));
+                        menuCache = items;
+                        renderCatalog(items);
+                    }
+                },
+                error: function () {
+                    $('#catalogLoading').hide();
+                    $('#productsGrid').html(
+                        '<div class="error-box">Gagal memuat katalog menu dari API. Periksa koneksi internet Anda.</div>'
+                    );
+                }
+            });
+        }
+
+        // Render product items into the grid
+        function renderCatalog(items) {
+            const $grid = $('#productsGrid');
+            $grid.empty();
+
+            if (!items || items.length === 0) {
+                $('#catalogEmpty').fadeIn(200);
+                return;
+            }
+            $('#catalogEmpty').hide();
+
+            items.forEach(function (item) {
+                const formattedPrice = formatRupiah(item.price);
+                const isOutOfStock = (item.stock || 0) <= 0;
+                const cardHtml = `
+                    <div class="product-card" data-id="${item.id}">
+                        <div class="product-thumb-wrapper">
+                            <img src="${item.thumbnail}" alt="${item.title}" class="product-thumb" onerror="this.src='assets/momo masak.png'">
+                            <span class="product-badge">${item.category || 'Menu'}</span>
+                        </div>
+                        <div class="product-info">
+                            <h4 class="product-title" title="${item.title}">${item.title}</h4>
+                            <p class="product-desc">${item.description}</p>
+                            <div class="product-footer-row">
+                                <div class="product-price">${formattedPrice}</div>
+                                <span class="stock-status-pill ${isOutOfStock ? 'stock-empty' : ''}" id="stock-badge-${item.id}">
+                                    ${isOutOfStock ? 'Stok Habis' : 'Stok: ' + item.stock}
+                                </span>
+                            </div>
+                            <div class="stock-control-group">
+                                <button class="btn-stock-adjust btn-stock-minus" data-id="${item.id}" title="Kurangi Stok 1" ${isOutOfStock ? 'disabled' : ''}>
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <div class="stock-info-box">
+                                    <span class="stock-info-label">Stok Tersedia</span>
+                                    <span class="stock-num-display" id="stock-val-${item.id}">${item.stock || 0}</span>
+                                </div>
+                                <button class="btn-stock-adjust btn-stock-plus" data-id="${item.id}" title="Tambah Stok 1">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $grid.append(cardHtml);
+            });
+        }
+
+        // Category filter click
+        $('#categoryFilterPills .pill').on('click', function () {
+            $('#categoryFilterPills .pill').removeClass('active');
+            $(this).addClass('active');
+
+            const category = $(this).data('category');
+            $('#menuSearchInput').val('');
+            $('#btnClearSearch').hide();
+            loadCatalog(category);
+        });
+
+        // ----------------------------------------------------------
+        // 5. AJAX LIVE SEARCH WITH DEBOUNCE
+        // ----------------------------------------------------------
+        $('#menuSearchInput').on('input', function () {
+            const query = $(this).val().trim();
+            $('#btnClearSearch').toggle(query.length > 0);
+
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(function () {
+                if (query.length === 0) {
+                    renderCatalog(menuCache);
+                    return;
+                }
+
+                $('#catalogLoading').show();
+                // AJAX search endpoint
+                $.ajax({
+                    url: 'https://dummyjson.com/products/search?q=' + encodeURIComponent(query),
+                    method: 'GET',
+                    success: function (data) {
+                        $('#catalogLoading').hide();
+                        const items = (data.products || []).map(p => ({
+                            id: p.id,
+                            title: p.title,
+                            description: p.description ? p.description.substring(0, 60) + '...' : '',
+                            price: Math.floor(p.price * 15000),
+                            stock: p.stock || 10,
+                            thumbnail: p.thumbnail,
+                            category: p.category
+                        }));
+                        renderCatalog(items);
+                    },
+                    error: function () {
+                        $('#catalogLoading').hide();
+                        showToast('Pencarian gagal dimuat.', 'error');
+                    }
+                });
+            }, 400); // 400ms debounce
+        });
+
+        // Clear search input
+        $('#btnClearSearch').on('click', function () {
+            $('#menuSearchInput').val('').trigger('input');
+            $(this).hide();
+        });
+
+        // ----------------------------------------------------------
+        // 6. STOCK ADJUSTMENT VIA AJAX (Tambah & Kurangi Stok)
+        // ----------------------------------------------------------
+        $(document).on('click', '.btn-stock-plus', function () {
+            const itemId = $(this).data('id');
+            adjustProductStock(itemId, 1);
+        });
+
+        $(document).on('click', '.btn-stock-minus', function () {
+            const itemId = $(this).data('id');
+            adjustProductStock(itemId, -1);
+        });
+
+        function adjustProductStock(itemId, delta) {
+            const item = menuCache.find(m => String(m.id) === String(itemId));
+            if (!item) return;
+
+            const newStock = Math.max(0, (item.stock || 0) + delta);
+            if (newStock === item.stock && delta < 0) {
+                showToast(`Stok "${item.title}" sudah 0 (habis).`, 'warning');
+                return;
+            }
+
+            item.stock = newStock;
+
+            // UI updates immediately with jQuery
+            const $stockVal = $(`#stock-val-${itemId}`);
+            const $stockBadge = $(`#stock-badge-${itemId}`);
+            const $minusBtn = $(`.btn-stock-minus[data-id="${itemId}"]`);
+
+            $stockVal.text(newStock);
+            $stockVal.css('transform', 'scale(1.25)');
+            setTimeout(() => $stockVal.css('transform', 'scale(1)'), 180);
+
+            if (newStock <= 0) {
+                $stockBadge.addClass('stock-empty').text('Stok Habis');
+                $minusBtn.prop('disabled', true);
+            } else {
+                $stockBadge.removeClass('stock-empty').text('Stok: ' + newStock);
+                $minusBtn.prop('disabled', false);
+            }
+
+            // AJAX PATCH call to DummyJSON to simulate cloud stock sync
+            const cleanId = String(itemId).replace('rcp_', '');
+            const targetId = isNaN(cleanId) ? 1 : cleanId;
+
+            $.ajax({
+                url: 'https://dummyjson.com/products/' + targetId,
+                method: 'PATCH',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    stock: newStock
+                }),
+                success: function () {
+                    const actionWord = delta > 0 ? 'ditambah (+1)' : 'dikurangi (-1)';
+                    showToast(`Stok "${item.title}" ${actionWord} &rarr; Sisa: ${newStock}`, delta > 0 ? 'success' : 'info');
+                },
+                error: function () {
+                    const actionWord = delta > 0 ? 'ditambah (+1)' : 'dikurangi (-1)';
+                    showToast(`Stok "${item.title}" ${actionWord} &rarr; Sisa: ${newStock}`, 'info');
+                }
+            });
+        }
+
+        // ----------------------------------------------------------
+        // 7. SIMULATE INCOMING ORDER VIA AJAX (DummyJSON Users + Recipes)
+        // ----------------------------------------------------------
+        $('#btnSimulateOrder').on('click', function () {
+            if (!isStoreOpen) {
+                showToast('Toko sedang TUTUP. Silakan buka warung terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const $btn = $(this);
+            $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan API...');
+
+            // Fetch a random user to act as customer
+            const randomUserId = Math.floor(Math.random() * 30) + 1;
+            $.ajax({
+                url: 'https://dummyjson.com/users/' + randomUserId,
+                method: 'GET',
+                success: function (userData) {
+                    const customerName = userData.firstName + ' ' + userData.lastName;
+
+                    // Fetch random recipe/product for order item
+                    $.ajax({
+                        url: 'https://dummyjson.com/products/' + (Math.floor(Math.random() * 20) + 1),
+                        method: 'GET',
+                        success: function (prodData) {
+                            const orderItem = {
+                                id: prodData.id,
+                                title: prodData.title,
+                                price: Math.floor(prodData.price * 15000),
+                                quantity: Math.floor(Math.random() * 2) + 1
+                            };
+
+                            createOrder([orderItem], customerName);
+                            showToast('Pesanan online baru masuk dari ' + customerName + '!', 'success');
+                        },
+                        error: function () {
+                            // Fallback simulated item
+                            const fallback = { id: 999, title: 'Paket Nasi Warung Spesial', price: 25000, quantity: 1 };
+                            createOrder([fallback], customerName);
+                            showToast('Pesanan masuk dari ' + customerName + '!', 'success');
+                        },
+                        complete: function () {
+                            $btn.prop('disabled', false).html('<i class="fa-solid fa-plus"></i> Simulasikan Pesanan Masuk (AJAX)');
+                        }
+                    });
+                },
+                error: function () {
+                    // Fallback
+                    const fallback = { id: 888, title: 'Menu Racikan Ibu', price: 20000, quantity: 1 };
+                    createOrder([fallback], 'Pelanggan Meja 3');
+                    $btn.prop('disabled', false).html('<i class="fa-solid fa-plus"></i> Simulasikan Pesanan Masuk (AJAX)');
+                    showToast('Pesanan baru masuk!', 'success');
+                }
+            });
+        });
+
+        // ----------------------------------------------------------
+        // 8. ORDER MANAGEMENT CORE FUNCTIONS
+        // ----------------------------------------------------------
+        function createOrder(items, customerName) {
+            totalOrdersCount++;
+            const orderId = 'ORD-' + (1000 + totalOrdersCount);
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            let orderTotal = 0;
+            items.forEach(it => {
+                const qty = it.quantity || 1;
+                orderTotal += it.price * qty;
+            });
+
+            const newOrder = {
+                id: orderId,
+                customer: customerName,
+                items: items,
+                total: orderTotal,
+                time: timeStr,
+                status: 'cooking' // 'cooking' | 'ready' | 'completed'
+            };
+
+            activeOrders.unshift(newOrder);
+            updateStatsUI();
+            renderKitchenOrders();
+        }
+
+        // Render Kitchen cards
+        function renderKitchenOrders() {
+            const $list = $('#activeOrdersList');
+            const count = activeOrders.length;
+
+            $('#activeOrdersCount').text(count + ' pesanan aktif');
+            $('#kitchenQueueText').text(count + ' antrean dapur siap diproses');
+            $('#orderCountBadge').text(count).toggle(count > 0);
+
+            if (count === 0) {
+                $list.slideUp(200);
+                $('#emptyKitchenCard').slideDown(200);
+                return;
+            }
+
+            $('#emptyKitchenCard').slideUp(200);
+            $list.empty().slideDown(200);
+
+            activeOrders.forEach(function (order) {
+                const statusBadge = order.status === 'ready'
+                    ? '<span class="order-badge ready"><i class="fa-solid fa-check"></i> Siap Saji</span>'
+                    : '<span class="order-badge cooking"><i class="fa-solid fa-fire-burner"></i> Sedang Dimasak</span>';
+
+                const itemsHtml = order.items.map(it => `
+                    <div class="order-item-detail">
+                        <span>${it.quantity || 1}x ${it.title}</span>
+                        <span class="item-subtotal">${formatRupiah((it.quantity || 1) * it.price)}</span>
+                    </div>
+                `).join('');
+
+                const actionBtn = order.status === 'cooking'
+                    ? `<button class="btn-order-action btn-ready" data-id="${order.id}">
+                         <i class="fa-solid fa-bell"></i> Tandai Siap Saji
+                       </button>`
+                    : `<button class="btn-order-action btn-complete" data-id="${order.id}">
+                         <i class="fa-solid fa-circle-check"></i> Selesaikan &amp; Bayar
+                       </button>`;
+
+                const orderCard = `
+                    <div class="kitchen-order-card" id="card-${order.id}">
+                        <div class="order-card-header">
+                            <div>
+                                <span class="order-id">${order.id}</span>
+                                <span class="order-time"><i class="fa-regular fa-clock"></i> ${order.time}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div class="order-customer">
+                            <i class="fa-solid fa-user"></i> <strong>${order.customer}</strong>
+                        </div>
+                        <div class="order-items-wrapper">
+                            ${itemsHtml}
+                        </div>
+                        <div class="order-card-footer">
+                            <div class="order-total-amount">
+                                <span class="total-label">Total:</span>
+                                <span class="total-price">${formatRupiah(order.total)}</span>
+                            </div>
+                            <div class="order-btn-group">
+                                ${actionBtn}
+                                <button class="btn-order-cancel" data-id="${order.id}" title="Batalkan Pesanan">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $list.append(orderCard);
+            });
+
+            // Also sync full view tab
+            renderFullPesananTab();
+        }
+
+        function renderFullPesananTab() {
+            const $container = $('#pesananFullList');
+            const count = activeOrders.length;
+
+            if (count === 0) {
+                $('#pesananFullEmpty').show();
+                $container.hide();
+                return;
+            }
+
+            $('#pesananFullEmpty').hide();
+            $container.html($('#activeOrdersList').html()).show();
+        }
+
+        // ----------------------------------------------------------
+        // 9. ORDER ACTION HANDLERS (Ready / Complete / Cancel)
+        // ----------------------------------------------------------
+
+        // Mark as Ready
+        $(document).on('click', '.btn-ready', function () {
+            const orderId = $(this).data('id');
+            const order = activeOrders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'ready';
+                showToast(`Pesanan ${orderId} siap disajikan!`, 'info');
+                renderKitchenOrders();
+            }
+        });
+
+        // Complete & Pay Order
+        $(document).on('click', '.btn-complete', function () {
+            const orderId = $(this).data('id');
+            const idx = activeOrders.findIndex(o => o.id === orderId);
+            if (idx !== -1) {
+                const order = activeOrders[idx];
+                todayRevenue += order.total;
+
+                // Move to completed transactions
+                completedTransactions.unshift({
+                    ...order,
+                    completedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                });
+
+                // Remove from active orders with animation
+                $(`#card-${orderId}`).fadeOut(300, function () {
+                    activeOrders.splice(idx, 1);
+                    updateStatsUI();
+                    renderKitchenOrders();
+                    renderTransactionHistory();
+                });
+
+                showToast(`Pesanan ${orderId} selesai! Pendapatan +${formatRupiah(order.total)}`, 'success');
+            }
+        });
+
+        // Cancel Order
+        $(document).on('click', '.btn-order-cancel', function () {
+            const orderId = $(this).data('id');
+            if (confirm(`Apakah Anda yakin ingin membatalkan pesanan ${orderId}?`)) {
+                const idx = activeOrders.findIndex(o => o.id === orderId);
+                if (idx !== -1) {
+                    $(`#card-${orderId}`).fadeOut(300, function () {
+                        activeOrders.splice(idx, 1);
+                        updateStatsUI();
+                        renderKitchenOrders();
+                    });
+                    showToast(`Pesanan ${orderId} dibatalkan.`, 'warning');
+                }
+            }
+        });
+
+        // Update Stat Cards UI
+        function updateStatsUI() {
+            $('#revenueValue').text(formatRupiah(todayRevenue));
+            $('#revenueSub').text(todayRevenue > 0 ? `${completedTransactions.length} transaksi berhasil` : 'Belum ada transaksi hari ini');
+            $('#orderCountValue').text(totalOrdersCount + ' Pesanan');
+            $('#orderCountSub').text(activeOrders.length > 0 ? `${activeOrders.length} pesanan aktif dalam proses` : 'Semua pesanan selesai');
+        }
+
+        // Render Transaction History Table
+        function renderTransactionHistory() {
+            const $tbody = $('#transactionsTableBody');
+            if (completedTransactions.length === 0) {
+                $tbody.html(`
+                    <tr id="emptyTransactionRow">
+                        <td colspan="6" style="text-align: center; color: #9ca3af; padding: 32px;">
+                            Belum ada transaksi yang diselesaikan hari ini.
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let rowsHtml = '';
+            completedTransactions.forEach(function (t) {
+                const itemsSummary = t.items.map(it => `${it.quantity || 1}x ${it.title}`).join(', ');
+                rowsHtml += `
+                    <tr>
+                        <td><strong>${t.id}</strong></td>
+                        <td>${t.customer}</td>
+                        <td class="table-items-cell" title="${itemsSummary}">${itemsSummary}</td>
+                        <td>${t.completedAt}</td>
+                        <td><strong style="color: #16a34a;">${formatRupiah(t.total)}</strong></td>
+                        <td><span class="badge-status-paid">Lunas</span></td>
+                    </tr>
+                `;
+            });
+            $tbody.html(rowsHtml);
+        }
+
+        // Clear Transaction History
+        $('#btnClearHistory').on('click', function () {
+            if (completedTransactions.length === 0) return;
+            if (confirm('Bersihkan seluruh riwayat transaksi hari ini?')) {
+                completedTransactions = [];
+                renderTransactionHistory();
+                showToast('Riwayat transaksi dibersihkan.', 'info');
+            }
+        });
+
+        // ----------------------------------------------------------
+        // 10. MODAL: ADD NEW MENU VIA AJAX POST (DummyJSON)
+        // ----------------------------------------------------------
+        $('#btnOpenAddModal, #btnQuickAddProduct').on('click', function () {
+            $('#addMenuForm')[0].reset();
+            $('#addMenuStatusMsg').hide();
+            $('#addMenuModal').fadeIn(250);
+        });
+
+        $('#btnCloseMenuModal, #btnCancelAddMenu').on('click', function () {
+            $('#addMenuModal').fadeOut(200);
+        });
+
+        // Close on backdrop click
+        $('#addMenuModal').on('click', function (e) {
+            if ($(e.target).hasClass('modal-overlay')) {
+                $(this).fadeOut(200);
+            }
+        });
+
+        // Form Submit via AJAX POST
+        $('#addMenuForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const title = $('#newMenuTitle').val().trim();
+            const price = parseInt($('#newMenuPrice').val(), 10);
+            const stock = parseInt($('#newMenuStock').val(), 10);
+            const category = $('#newMenuCategory').val();
+            const desc = $('#newMenuDesc').val().trim();
+
+            if (!title || isNaN(price)) {
+                return;
+            }
+
+            $('.btn-add-text').hide();
+            $('.btn-add-spinner').show();
+            $('#btnSubmitAddMenu').prop('disabled', true);
+
+            // AJAX POST to DummyJSON products/add
+            $.ajax({
+                url: 'https://dummyjson.com/products/add',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    title: title,
+                    price: Math.round(price / 15000), // convert to approximate USD for mock API
+                    stock: stock,
+                    category: category,
+                    description: desc
+                }),
+                success: function (data) {
+                    const newProduct = {
+                        id: data.id || Date.now(),
+                        title: title,
+                        description: desc || 'Menu spesial warung baru.',
+                        price: price,
+                        stock: stock,
+                        thumbnail: 'assets/momo masak.png',
+                        category: category
+                    };
+
+                    // Add to cache & prepend to catalog
+                    menuCache.unshift(newProduct);
+                    renderCatalog(menuCache);
+
+                    showToast(`Menu "${title}" berhasil ditambahkan via AJAX!`, 'success');
+                    $('#addMenuModal').fadeOut(200);
+                },
+                error: function () {
+                    $('#addMenuStatusMsg')
+                        .text('Gagal menambahkan menu ke server API. Silakan coba lagi.')
+                        .removeClass('msg-success')
+                        .addClass('msg-error')
+                        .slideDown(200);
+                },
+                complete: function () {
+                    $('.btn-add-text').show();
+                    $('.btn-add-spinner').hide();
+                    $('#btnSubmitAddMenu').prop('disabled', false);
+                }
+            });
+        });
+
+        // ----------------------------------------------------------
+        // HELPER FUNCTIONS: Toast Notification & Format Currency
+        // ----------------------------------------------------------
+        function showToast(message, type) {
+            const icon = type === 'success' ? 'fa-circle-check'
+                : type === 'warning' ? 'fa-triangle-exclamation'
+                : 'fa-circle-info';
+
+            const toastHtml = `
+                <div class="toast-item toast-${type || 'info'}">
+                    <i class="fa-solid ${icon}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            const $toast = $(toastHtml).appendTo('#toastNotification');
+
+            setTimeout(() => {
+                $toast.addClass('toast-show');
+            }, 10);
+
+            setTimeout(() => {
+                $toast.removeClass('toast-show');
+                setTimeout(() => $toast.remove(), 300);
+            }, 4000);
+        }
+
+        function formatRupiah(number) {
+            return 'Rp ' + Number(number).toLocaleString('id-ID');
+        }
+
+    });
+    </script>
+</body>
+</html>

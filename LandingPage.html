@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung | UMKM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- LandingPage.css -->
+    <link rel="stylesheet" href="LandingPage.css">
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="navbar-brand">
+            <span class="brand-name">Warung</span>
+            <span class="brand-divider"></span>
+            <span class="brand-category">UMKM</span>
+        </div>
+        <!-- Live System Status via AJAX -->
+        <div id="systemStatusBadge" class="landing-status-badge">
+            <span class="status-indicator-dot"></span>
+            <span id="systemStatusText">Menghubungkan server...</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="welcome-section">
+            <div id="userWelcomePill" class="user-welcome-pill" style="display: none;">
+                👋 Sesi aktif: <strong id="loggedInUserName">Owner</strong>
+            </div>
+
+            <h1>
+                Kelola warung,<br>
+                mulai dari sini.
+            </h1>
+
+            <p>
+                Masuk untuk mengelola menu dan pesanan,
+                atau daftarkan akun owner Anda.
+            </p>
+
+            <div class="button-group" id="landingButtonGroup">
+                <a href="LoginPage.html" class="btn btn-primary" id="btnLandingLogin">
+                    Masuk
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+
+                <a href="RegisterPage.html" class="btn btn-outline" id="btnLandingRegister">
+                    Daftar Akun Baru
+                </a>
+            </div>
+
+            <!-- Live API Stats Widget loaded via AJAX -->
+            <div class="landing-stats-teaser" id="landingStatsTeaser" style="display: none;">
+                <div class="teaser-item">
+                    <span class="teaser-number" id="landingProductCount">—</span>
+                    <span class="teaser-desc">Menu Tersedia</span>
+                </div>
+                <div class="teaser-divider"></div>
+                <div class="teaser-item">
+                    <span class="teaser-number" id="landingUserCount">—</span>
+                    <span class="teaser-desc">Mitra Terdaftar</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    // ==========================================
+    // Landing Page Controller (jQuery + AJAX)
+    // ==========================================
+    $(document).ready(function () {
+        // 1. Check if user already logged in via sessionStorage
+        const storedUser = sessionStorage.getItem('warung_user');
+        if (storedUser) {
+            try {
+                const user = JSON.parse(storedUser);
+                if (user.name) {
+                    $('#loggedInUserName').text(user.name);
+                    $('#userWelcomePill').fadeIn(300);
+                    $('#btnLandingLogin')
+                        .attr('href', 'Dashboard.html')
+                        .html('Buka Dashboard <span aria-hidden="true">&rarr;</span>');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // 2. AJAX Health Check & System Status from DummyJSON
+        $.ajax({
+            url: 'https://dummyjson.com/test',
+            method: 'GET',
+            timeout: 5000,
+            success: function (data) {
+                if (data && data.status === 'ok') {
+                    $('#systemStatusBadge').addClass('status-online');
+                    $('#systemStatusText').text('Server UMKM Online');
+                }
+            },
+            error: function () {
+                $('#systemStatusBadge').addClass('status-offline');
+                $('#systemStatusText').text('Mode Offline (Lokal)');
+            }
+        });
+
+        // 3. AJAX: Load live counts asynchronously to enrich landing page
+        $.ajax({
+            url: 'https://dummyjson.com/products/category/groceries?limit=0',
+            method: 'GET',
+            success: function (prodData) {
+                $('#landingProductCount').text((prodData.total || 30) + '+');
+                
+                $.ajax({
+                    url: 'https://dummyjson.com/users?limit=0',
+                    method: 'GET',
+                    success: function (userData) {
+                        $('#landingUserCount').text((userData.total || 100) + '+');
+                        $('#landingStatsTeaser').fadeIn(400);
+                    }
+                });
+            }
+        });
+    });
+    </script>
+</body>
+</html>
